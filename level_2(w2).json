@@ -1,0 +1,499 @@
+{
+  "name": "level_2(w2)",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -464,
+        -256
+      ],
+      "id": "20de7f4c-d561-440e-b26c-4ca6cb605405",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://internal.users.n8n.cloud/webhook/level2-erp",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "unique_id",
+              "value": "a871ec567c26580d7b449544a23038de"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -224,
+        -416
+      ],
+      "id": "93906b41-5639-42bc-9b64-6514f56ca1d1",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "qwl8OzUeezKumrcI",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "app5gRuWVGFz2VSnx",
+          "mode": "list",
+          "cachedResultName": "level_2",
+          "cachedResultUrl": "https://airtable.com/app5gRuWVGFz2VSnx"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbll7W0O2AoVEznCV",
+          "mode": "list",
+          "cachedResultName": "Imported table",
+          "cachedResultUrl": "https://airtable.com/app5gRuWVGFz2VSnx/tbll7W0O2AoVEznCV"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        -240,
+        -160
+      ],
+      "id": "70c789b3-420d-465c-ac73-7e7125971f9d",
+      "name": "Search records",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "mRCosi6P5dXQhmck",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "advanced": true,
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "customerID",
+              "field2": "customerID"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        48,
+        -288
+      ],
+      "id": "9e9bb22b-27bf-4213-beb3-ddea1db02c13",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "orderPrice",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        256,
+        -288
+      ],
+      "id": "8771c457-8fe6-4e16-b121-ab062be93284",
+      "name": "Sort"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3a0715c5-7a51-4b23-b79e-3981954b0fed",
+              "leftValue": "={{ $json.region }}",
+              "rightValue": "Americas",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        464,
+        -288
+      ],
+      "id": "0576d01d-c69b-4776-aa8f-cb13c96c165e",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "mode": "each",
+        "options": {
+          "format": "={{ $json[\"orderID\"] }}.json\n"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        -384
+      ],
+      "id": "7f92e497-f57f-45f9-8bdd-e90af2e81002",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "sendTo": "dani97907eje@gmail.com",
+        "subject": "Order Reports - Americas",
+        "emailType": "text",
+        "message": "Attached are the Americas orders in JSON format.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        880,
+        -384
+      ],
+      "id": "b64aa0a9-24eb-4654-9100-74674e21a7dd",
+      "name": "Send a message",
+      "webhookId": "358d6f50-44dd-4d6f-94c6-2935614947fb",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "u6SMjKd2g7kk8lG1",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "=I sent the file using email with the label ID {{$json['labelIds']}}. My ID: a871ec567c26580d7b449544a23038de\"\n\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        1088,
+        -384
+      ],
+      "id": "44148fd9-0b1f-4ec8-a7f3-1334ba89d940",
+      "name": "Discord",
+      "webhookId": "5a52ab89-9039-4f35-90cd-d6601d79967f",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "ZMpH4QicElNK4H7q",
+          "name": "Discord Webhook account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "batchSize": 5,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        384,
+        -48
+      ],
+      "id": "791911ed-645e-4125-9dbf-acf67525f13a",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "beca813e-8bbf-40ef-8b5c-91eccc3c8006",
+              "name": "customerEmail",
+              "value": "={{ $json.customerEmail }}",
+              "type": "string"
+            },
+            {
+              "id": "426db8f6-a599-4838-afc5-c31636396830",
+              "name": "region",
+              "value": "={{ $json.region }}",
+              "type": "string"
+            },
+            {
+              "id": "968ef6a8-e879-4214-b0a5-c092583cdd4f",
+              "name": "customerSince",
+              "value": "={{ $json.customerSince }}",
+              "type": "string"
+            },
+            {
+              "id": "564528c7-4031-4951-b4a5-0716848fe3b1",
+              "name": "orderPrice",
+              "value": "={{ $json.orderPrice }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        784,
+        -64
+      ],
+      "id": "b58c79fa-03c0-41d7-ad44-6a2857d13cac",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "formatDate",
+        "date": "={{ $json.customerSince }}",
+        "outputFieldName": "customerSince",
+        "options": {
+          "includeInputFields": true
+        }
+      },
+      "type": "n8n-nodes-base.dateTime",
+      "typeVersion": 2,
+      "position": [
+        1008,
+        -64
+      ],
+      "id": "7a5388be-9f1d-4862-9ab2-861c61d60d38",
+      "name": "Date & Time"
+    },
+    {
+      "parameters": {
+        "options": {
+          "fileName": "={{$runIndex > 0 ? \"file_low_orders.csv\" : \"file_high_orders.csv\"}}\n"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1168,
+        -64
+      ],
+      "id": "00ea5c38-c255-4fc6-80d1-e780b1d3eb9d",
+      "name": "Convert to File1"
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        1312,
+        -64
+      ],
+      "id": "a92c1c05-8798-48bf-81e1-8c81c3dbd48d",
+      "name": "Discord1",
+      "webhookId": "a35a7af7-2955-4dc8-887e-86f302aee15f",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "2dHUfzcAs6XJwRWS",
+          "name": "Discord Webhook account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Search records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search records": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Sort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Discord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Date & Time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Date & Time": {
+      "main": [
+        [
+          {
+            "node": "Convert to File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File1": {
+      "main": [
+        [
+          {
+            "node": "Discord1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Discord1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f4614403-53bd-491b-8cfb-726879bf708e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0babcf58017d1ee637abc886ccdcbc7ad175c26b6253475f7357fbe221c7df7f"
+  },
+  "id": "RJdPNV17xjSdE0cs",
+  "tags": []
+}

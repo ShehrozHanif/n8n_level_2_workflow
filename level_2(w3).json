@@ -1,0 +1,63 @@
+{
+  "name": "level_2(w3)",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a2e182ab-1efd-47b1-8d94-de04e530254e",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "=The workflow {{$json[\"workflow\"][\"name\"]}} failed, with the error message:{{ $json.execution.error }} {{ $json.execution.error.message }} . Last node executed: {{$json[\"execution\"][\"lastNodeExecuted\"]}}. Check this workflow execution here: {{$json[\"execution\"][\"url\"]}} My Unique ID: a871ec567c26580d7b449544a23038de\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "4fce176c-5332-4b0b-8d35-45f9b6743650",
+      "name": "Discord",
+      "webhookId": "d9272f34-bede-47c4-aa7c-f08ce695d739",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "2dHUfzcAs6XJwRWS",
+          "name": "Discord Webhook account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Discord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b1d0b9c4-4797-44ec-acc7-058c7ce35c33",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0babcf58017d1ee637abc886ccdcbc7ad175c26b6253475f7357fbe221c7df7f"
+  },
+  "id": "PbGJROUPDTijxosh",
+  "tags": []
+}
